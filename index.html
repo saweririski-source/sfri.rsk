@@ -2,9 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#090a0f">
-<title>Safrilah Muhamad Risqi — Kartu Nama & Hand Gesture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naufal Azni Abdullah — Kartu Nama & Hand Gesture Particles</title>
 
 <style>
   * {
@@ -12,22 +11,16 @@
     padding: 0;
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    -webkit-tap-highlight-color: transparent;
   }
-
-  html, body { width: 100%; height: 100%; }
 
   body {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    min-height: 100dvh;
     background: #090a0f;
     overflow: hidden;
     perspective: 1000px;
-    position: relative;
-    overscroll-behavior: none;
   }
 
   #three-canvas {
@@ -39,8 +32,10 @@
 
   .bg-glow {
     position: fixed;
-    top: 50%; left: 50%;
-    width: 400px; height: 400px;
+    top: 50%;
+    left: 50%;
+    width: 400px;
+    height: 400px;
     background: linear-gradient(45deg, #00f0ff, #7928ca);
     border-radius: 50%;
     filter: blur(130px);
@@ -112,7 +107,6 @@
       inset 0 -1px 3px rgba(0, 0, 0, 0.5);
     overflow: hidden;
     transform: translateZ(35px);
-    flex-shrink: 0;
   }
 
   .chip-contacts {
@@ -166,7 +160,9 @@
     pointer-events: none;
   }
 
-  .card:hover .emv-chip::after { transform: translate(50%, 50%); }
+  .card:hover .emv-chip::after {
+    transform: translate(50%, 50%);
+  }
 
   .card-body { transform: translateZ(40px); }
 
@@ -177,7 +173,6 @@
     margin-bottom: 4px;
     color: #ffffff;
     outline: none;
-    word-break: break-word;
   }
 
   .title {
@@ -191,24 +186,22 @@
   .card-footer {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
     font-size: 12px;
     opacity: 0.85;
     transform: translateZ(25px);
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     padding-top: 12px;
-    flex-wrap: wrap;
   }
 
-  .card-footer span { outline: none; word-break: break-all; }
+  .card-footer span { outline: none; }
 
-  /* ================= KAMERA ================= */
+  /* ================= WEBCAM PREVIEW ================= */
   .cam-wrap {
     position: fixed;
-    bottom: max(20px, env(safe-area-inset-bottom, 20px));
-    left: max(20px, env(safe-area-inset-left, 20px));
+    bottom: 20px;
+    left: 20px;
     z-index: 20;
-    width: 220px;
+    width: 200px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -216,8 +209,8 @@
 
   .cam-frame {
     position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 3;
+    width: 200px;
+    height: 150px;
     border-radius: 12px;
     overflow: hidden;
     border: 2px solid rgba(0, 255, 204, 0.8);
@@ -225,20 +218,17 @@
     box-shadow: 0 0 25px rgba(0, 255, 204, 0.35);
   }
 
-  #webcam { display: none; }
-
-  #cam-canvas {
+  #webcam {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    transform: scaleX(-1);
+    object-fit: cover;
     display: block;
-    background: #000;
-    transition: filter 0.1s ease;
+    transition: transform 0.3s ease;
   }
 
-  #cam-canvas.blurred { filter: blur(12px); }
+  #webcam.mirror { transform: scaleX(-1); }
 
+  /* Overlay loading & offline */
   .cam-overlay {
     position: absolute;
     inset: 0;
@@ -259,7 +249,8 @@
   .cam-overlay.hidden { opacity: 0; pointer-events: none; }
 
   .spinner {
-    width: 22px; height: 22px;
+    width: 22px;
+    height: 22px;
     border: 2px solid rgba(0, 255, 204, 0.25);
     border-top-color: #00ffcc;
     border-radius: 50%;
@@ -268,43 +259,42 @@
 
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* Panel kontrol kamera */
   .cam-controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 5px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .cam-controls button,
   .cam-controls select {
-    padding: 8px 4px;
-    border-radius: 6px;
+    flex: 1;
+    min-width: 60px;
+    padding: 7px 10px;
+    border-radius: 8px;
     border: 1px solid rgba(0, 255, 204, 0.35);
     background: rgba(0, 255, 204, 0.08);
     color: #00ffcc;
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
     cursor: pointer;
     transition: all 0.2s ease;
     appearance: none;
     -webkit-appearance: none;
-    touch-action: manipulation;
-    text-align: center;
   }
 
-  .cam-controls select {
-    grid-column: span 3;
-    color: #9fb6c4;
-    font-size: 9px;
-  }
-
-  .cam-controls button:hover, .cam-controls select:hover {
+  .cam-controls button:hover,
+  .cam-controls select:hover {
     background: rgba(0, 255, 204, 0.18);
     border-color: rgba(0, 255, 204, 0.7);
   }
 
-  .cam-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cam-controls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 
   .cam-controls button.danger {
     border-color: rgba(255, 107, 107, 0.5);
@@ -312,39 +302,50 @@
     color: #ff8888;
   }
 
-  .cam-controls button.danger:hover { background: rgba(255, 107, 107, 0.22); }
+  .cam-controls button.danger:hover {
+    background: rgba(255, 107, 107, 0.22);
+  }
 
-  .cam-controls option { background: #111; color: #cfefff; }
+  .cam-controls select {
+    color: #9fb6c4;
+    text-align: center;
+    flex: 1.4;
+  }
 
-  /* ================= HUD ================= */
+  .cam-controls option {
+    background: #111;
+    color: #cfefff;
+  }
+
+  /* ================= HUD STATUS ================= */
   .hud {
     position: fixed;
-    top: max(15px, calc(env(safe-area-inset-top, 0px) + 10px));
+    top: 20px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
+    gap: 10px;
+    padding: 10px 20px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     color: #cfefff;
-    font-size: 10px;
-    letter-spacing: 1px;
+    font-size: 12px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
     white-space: nowrap;
-    max-width: calc(100vw - 24px);
+    max-width: 92vw;
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
   }
 
   .hud .dot {
-    width: 7px; height: 7px;
+    width: 8px; height: 8px;
     border-radius: 50%;
     background: #00ffcc;
     box-shadow: 0 0 10px #00ffcc;
@@ -352,18 +353,29 @@
     flex: 0 0 auto;
   }
 
-  .hud.idle .dot { background: #ff9d3c; box-shadow: 0 0 10px #ff9d3c; }
-  .hud.off .dot { background: #ff4444; box-shadow: 0 0 10px #ff4444; animation: none; }
+  .hud.idle .dot {
+    background: #ff9d3c;
+    box-shadow: 0 0 10px #ff9d3c;
+  }
 
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .hud.off .dot {
+    background: #ff4444;
+    box-shadow: 0 0 10px #ff4444;
+    animation: none;
+  }
 
-  /* ================= ERROR ================= */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  /* ================= ERROR MSG ================= */
   #error-msg {
     position: fixed;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
     color: #ff6b6b;
-    background: rgba(0, 0, 0, 0.92);
+    background: rgba(0, 0, 0, 0.85);
     border: 1px solid rgba(255, 107, 107, 0.4);
     padding: 22px 26px;
     border-radius: 14px;
@@ -372,13 +384,12 @@
     display: none;
     text-align: center;
     z-index: 100;
-    width: calc(100vw - 40px);
-    max-width: 360px;
+    max-width: 90vw;
   }
 
   #error-msg button {
     margin-top: 14px;
-    padding: 11px 22px;
+    padding: 9px 22px;
     border-radius: 8px;
     border: 1px solid rgba(255, 107, 107, 0.5);
     background: rgba(255, 107, 107, 0.15);
@@ -388,16 +399,17 @@
     letter-spacing: 1px;
     text-transform: uppercase;
     cursor: pointer;
-    min-height: 40px;
   }
 
-  #error-msg button:hover { background: rgba(255, 107, 107, 0.3); }
+  #error-msg button:hover {
+    background: rgba(255, 107, 107, 0.3);
+  }
 
   /* ================= LEGEND ================= */
   .legend {
     position: fixed;
-    bottom: max(20px, env(safe-area-inset-bottom, 20px));
-    right: max(20px, env(safe-area-inset-right, 20px));
+    bottom: 20px;
+    right: 20px;
     z-index: 20;
     display: flex;
     flex-direction: column;
@@ -416,69 +428,18 @@
 
   .legend b { color: #00ffcc; font-weight: 600; }
 
-  /* =========================================================
-     FOKUS UTAMA: HP LANDSCAPE (Miring)
-     ========================================================= */
-  @media (orientation: landscape) and (max-height: 540px) {
-    /* Kartu nama dibesarkan sedikit agar pas dan proporsional di layar lebar */
-    .card {
-      width: 55vw; 
-      max-width: 460px;
-      height: 70vh; 
-      max-height: 260px;
-      min-height: 190px;
-      padding: 20px 24px;
-    }
-    
-    .logo { font-size: 16px; }
-    .name { font-size: 20px; }
-    .title { font-size: 10px; }
-    .card-footer { font-size: 11px; }
-    .emv-chip { width: 45px; height: 34px; }
-
-    /* Kamera di pojok KIRI BAWAH */
-    .cam-wrap {
-      width: 140px; 
-      left: max(12px, env(safe-area-inset-left, 12px));
-      right: auto;
-      bottom: max(12px, env(safe-area-inset-bottom, 12px));
-      gap: 5px;
-    }
-    .cam-frame { border-radius: 8px; border-width: 1.5px; }
-    .cam-controls { gap: 4px; }
-    .cam-controls button, .cam-controls select {
-      font-size: 8px; 
-      min-height: 26px; 
-      padding: 5px 2px;
-      border-radius: 5px;
-    }
-    
-    .hud {
-      top: max(8px, env(safe-area-inset-top, 0px));
-      font-size: 9.5px;
-      padding: 6px 14px;
-    }
-    .legend { display: none; }
-  }
-
-  /* ===== HP Portrait (Cadangan kalau HP dibalikin tegak) ===== */
-  @media (orientation: portrait) {
-    .card { 
-      width: 85vw; 
-      max-width: 340px; 
-      height: auto;
-      min-height: 190px; 
-      padding: 18px 20px; 
-    }
+  @media (max-width: 560px) {
+    .card { width: 86vw; height: 210px; padding: 18px; }
     .name { font-size: 18px; }
-    .cam-wrap {
-      width: 130px;
-      left: auto;
-      right: max(12px, env(safe-area-inset-right, 12px));
-      bottom: max(12px, env(safe-area-inset-bottom, 12px));
-    }
-    .cam-controls button, .cam-controls select { font-size: 8px; }
+    .title { font-size: 9.5px; letter-spacing: 1.4px; }
+    .card-footer { font-size: 10px; }
+    .emv-chip { width: 42px; height: 32px; }
+    .logo { font-size: 15px; letter-spacing: 1.5px; }
     .legend { display: none; }
+    .cam-wrap { width: 140px; }
+    .cam-frame { width: 140px; height: 105px; }
+    .cam-controls button, .cam-controls select { font-size: 9px; padding: 5px 6px; }
+    .hud { font-size: 10px; padding: 8px 14px; }
   }
 </style>
 
@@ -493,7 +454,7 @@
   <!-- KARTU NAMA -->
   <div class="card" id="card">
     <div class="card-header">
-      <div class="logo">SAFRILAH.DEV</div>
+      <div class="logo">NAUFAL.DEV</div>
       <div class="emv-chip">
         <div class="chip-contacts">
           <div class="contact-pad"></div>
@@ -508,22 +469,20 @@
     </div>
 
     <div class="card-body">
-      <div class="name" contenteditable="true" spellcheck="false">Safrilah Muhamad Risqi</div>
+      <div class="name" contenteditable="true" spellcheck="false">Naufal Azni Abdullah</div>
       <div class="title" contenteditable="true" spellcheck="false">Informatics Student &amp; Developer</div>
     </div>
 
     <div class="card-footer">
       <span contenteditable="true" spellcheck="false">+62857-7756-5804</span>
-      <span contenteditable="true" spellcheck="false">safrilah@dev.id</span>
+      <span contenteditable="true" spellcheck="false">naufal@dev.id</span>
     </div>
   </div>
 
-  <!-- KAMERA -->
-  <video id="webcam" autoplay playsinline muted></video>
-
+  <!-- ============ WEBCAM + KONTROL KAMERA ============ -->
   <div class="cam-wrap">
     <div class="cam-frame">
-      <canvas id="cam-canvas"></canvas>
+      <video id="webcam" autoplay playsinline muted></video>
       <div class="cam-overlay" id="cam-overlay">
         <div class="spinner" id="cam-spinner"></div>
         <span id="cam-overlay-text">Kamera belum aktif</span>
@@ -534,8 +493,11 @@
       <button id="btn-start" title="Aktifkan kamera">▶ Start</button>
       <button id="btn-stop" class="danger" disabled title="Matikan kamera">■ Stop</button>
       <button id="btn-mirror" title="Cermin / balikkan tampilan">↔ Flip</button>
+    </div>
+
+    <div class="cam-controls">
       <select id="cam-select" title="Pilih kamera">
-        <option value="">-- kamera --</option>
+        <option value="">-- pilih kamera --</option>
       </select>
     </div>
   </div>
@@ -549,7 +511,7 @@
   <div class="legend">
     <span><b>✊ Kepalan</b> — Hati</span>
     <span><b>☝️ Telunjuk</b> — Planet</span>
-    <span><b>✌️ Peace</b> — I Love You + Blur</span>
+    <span><b>✌️ Dua jari</b> — I Love You</span>
     <span><b>🖐 Semua terbuka</b> — Awan</span>
   </div>
 
@@ -561,18 +523,9 @@
 
 <script>
 /* ============================================================
-   DETEKSI MOBILE
+   1. PARTIKEL 3D (THREE.JS)
    ============================================================ */
-const IS_MOBILE =
-  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-  window.matchMedia('(max-width: 768px)').matches ||
-  ('ontouchstart' in window && navigator.maxTouchPoints > 0);
-
-const PARTICLE_COUNT = IS_MOBILE ? 4000 : 8000;
-
-/* ============================================================
-   1. PARTIKEL 3D
-   ============================================================ */
+const PARTICLE_COUNT = 8000;
 let scene, camera, renderer, particles, geometry;
 
 const currentPositions = new Float32Array(PARTICLE_COUNT * 3);
@@ -728,10 +681,10 @@ const shapeColors = [
 function initThreeJS() {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1000);
-  camera.position.z = IS_MOBILE ? 14 : 12;
+  camera.position.z = 12;
 
-  renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, alpha: true });
-  renderer.setPixelRatio(IS_MOBILE ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2));
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.domElement.id = 'three-canvas';
   document.body.appendChild(renderer.domElement);
@@ -747,8 +700,7 @@ function initThreeJS() {
   geometry.setAttribute('color', new THREE.BufferAttribute(currentColors, 3));
 
   const mat = new THREE.PointsMaterial({
-    size: IS_MOBILE ? 0.09 : 0.06,
-    vertexColors: true,
+    size: 0.06, vertexColors: true,
     blending: THREE.AdditiveBlending,
     transparent: true, opacity: 0.85, depthWrite: false
   });
@@ -805,24 +757,17 @@ function onWindowResize() {
 }
 
 /* ============================================================
-   2. KARTU NAMA
+   2. KARTU NAMA — kontrol mouse & auto
    ============================================================ */
 const card = document.getElementById('card');
 let targetX = 0, targetY = 0, currentX = 0, currentY = 0, time = 0;
 let handActive = false, lastHandTime = 0, lastMouseTime = 0;
 
-function handlePointerMove(clientX, clientY) {
+addEventListener('mousemove', (e) => {
   lastMouseTime = performance.now();
-  targetX = (innerWidth / 2 - clientX) / 12;
-  targetY = (innerHeight / 2 - clientY) / 12;
-}
-
-addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
-addEventListener('touchmove', (e) => {
-  if (e.touches.length > 0) {
-    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
-  }
-}, { passive: true });
+  targetX = (innerWidth / 2 - e.clientX) / 12;
+  targetY = (innerHeight / 2 - e.clientY) / 12;
+});
 
 function autoAnimate() {
   time += 0.025;
@@ -842,30 +787,30 @@ function autoAnimate() {
 }
 
 /* ============================================================
-   3. KAMERA & AUTO LANDSCAPE LOCK
+   3. KAMERA — START / STOP / PILIH DEVICE / MIRROR
    ============================================================ */
-const videoEl     = document.getElementById('webcam');
-const canvasEl    = document.getElementById('cam-canvas');
-const canvasCtx   = canvasEl.getContext('2d');
-const overlay     = document.getElementById('cam-overlay');
-const overlayText = document.getElementById('cam-overlay-text');
-const spinner     = document.getElementById('cam-spinner');
-const btnStart    = document.getElementById('btn-start');
-const btnStop     = document.getElementById('btn-stop');
-const btnMirror   = document.getElementById('btn-mirror');
-const camSelect   = document.getElementById('cam-select');
-const statusEl    = document.getElementById('status');
-const hudEl       = document.getElementById('hud');
-const errorMsg    = document.getElementById('error-msg');
-const errTitle    = document.getElementById('err-title');
-const errDesc     = document.getElementById('err-desc');
-const errRetry    = document.getElementById('err-retry');
+const videoEl       = document.getElementById('webcam');
+const overlay       = document.getElementById('cam-overlay');
+const overlayText   = document.getElementById('cam-overlay-text');
+const spinner       = document.getElementById('cam-spinner');
+const btnStart      = document.getElementById('btn-start');
+const btnStop       = document.getElementById('btn-stop');
+const btnMirror     = document.getElementById('btn-mirror');
+const camSelect     = document.getElementById('cam-select');
+const statusEl      = document.getElementById('status');
+const hudEl         = document.getElementById('hud');
+const errorMsg      = document.getElementById('error-msg');
+const errTitle      = document.getElementById('err-title');
+const errDesc       = document.getElementById('err-desc');
+const errRetry      = document.getElementById('err-retry');
 
-let mediaStream    = null;
-let mediaPipeCam   = null;
-let handsInstance  = null;
+/* state kamera */
+let mediaStream   = null;
+let mediaPipeCam  = null;   // instance Camera dari MediaPipe
+let handsInstance = null;   // instance Hands MediaPipe
 let trackingActive = false;
-let isMirrored     = true;
+let isMirrored    = true;
+let currentDeviceId = '';
 
 function updateStatus(text, mode = 'active') {
   statusEl.textContent = text;
@@ -879,7 +824,9 @@ function showOverlay(text, showSpinner = false) {
   spinner.style.display = showSpinner ? 'block' : 'none';
 }
 
-function hideOverlay() { overlay.classList.add('hidden'); }
+function hideOverlay() {
+  overlay.classList.add('hidden');
+}
 
 function showError(title, desc) {
   errTitle.textContent = title;
@@ -889,20 +836,27 @@ function showError(title, desc) {
   showOverlay('Kamera tidak aktif');
 }
 
-function hideError() { errorMsg.style.display = 'none'; }
+function hideError() {
+  errorMsg.style.display = 'none';
+}
 
+/* --- Enumerasi device kamera --- */
 async function listCameras() {
   try {
     const devices = await navigator.mediaDevices.enumerateDevices();
     const cams = devices.filter(d => d.kind === 'videoinput');
+
+    // Pertahankan pilihan lama
     const prev = camSelect.value;
-    camSelect.innerHTML = '<option value="">-- kamera --</option>';
+    camSelect.innerHTML = '<option value="">-- pilih kamera --</option>';
+
     cams.forEach((cam, i) => {
       const opt = document.createElement('option');
       opt.value = cam.deviceId;
       opt.textContent = cam.label || `Kamera ${i + 1}`;
       camSelect.appendChild(opt);
     });
+
     if (prev) camSelect.value = prev;
     else if (cams.length > 0) camSelect.value = cams[0].deviceId;
   } catch (e) {
@@ -910,37 +864,33 @@ async function listCameras() {
   }
 }
 
+/* --- Inisialisasi MediaPipe Hands (sekali) --- */
 function initHands() {
   if (handsInstance) return handsInstance;
   if (typeof Hands === 'undefined') {
-    showError('Library gagal dimuat', 'MediaPipe tidak tersedia.');
+    showError('Library gagal dimuat', 'MediaPipe tidak tersedia. Cek koneksi internet.');
     return null;
   }
+
   handsInstance = new Hands({
     locateFile: (file) =>
       `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
   });
+
   handsInstance.setOptions({
-    maxNumHands: IS_MOBILE ? 1 : 2,
-    modelComplexity: 0,
-    minDetectionConfidence: 0.3,
-    minTrackingConfidence: 0.3
+    maxNumHands: 1,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6
   });
+
   handsInstance.onResults(onHandResults);
   return handsInstance;
 }
 
+/* --- START kamera --- */
 async function startCamera(deviceId = '') {
-  if (trackingActive) return;
-
-  // TRIK: Memaksa layar HP ke mode landscape
-  try {
-    if (screen.orientation && screen.orientation.lock) {
-      await screen.orientation.lock('landscape');
-    }
-  } catch (e) {
-    console.log("Gagal lock orientasi (biasanya karena tidak pakai Fullscreen):", e);
-  }
+  if (trackingActive) return; // sudah aktif
 
   hideError();
   showOverlay('Meminta izin kamera...', true);
@@ -948,29 +898,34 @@ async function startCamera(deviceId = '') {
   updateStatus('Meminta izin kamera...', 'idle');
 
   try {
-    stopCamera(true);
+    // 1. Matikan stream lama kalau ada
+    stopCamera();
 
+    // 2. Request stream
     const constraints = {
       audio: false,
       video: deviceId
-        ? { deviceId: { exact: deviceId }, width: { ideal: IS_MOBILE ? 640 : 1280 }, height: { ideal: IS_MOBILE ? 480 : 720 } }
-        : { facingMode: 'user', width: { ideal: IS_MOBILE ? 640 : 1280 }, height: { ideal: IS_MOBILE ? 480 : 720 } }
+        ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
+        : { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
     };
 
     mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
     videoEl.srcObject = mediaStream;
     await videoEl.play().catch(() => {});
 
+    // 3. Simpan deviceId aktif
     const track = mediaStream.getVideoTracks()[0];
     const settings = track.getSettings();
-    const activeDeviceId = settings.deviceId || deviceId;
+    currentDeviceId = settings.deviceId || deviceId;
 
+    // 4. Refresh daftar kamera (label sudah tersedia setelah izin)
     await listCameras();
-    if (activeDeviceId) camSelect.value = activeDeviceId;
+    if (currentDeviceId) camSelect.value = currentDeviceId;
 
-    canvasEl.classList.remove('blurred');
-    canvasEl.style.transform = isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+    // 5. Update mirror
+    videoEl.classList.toggle('mirror', isMirrored);
 
+    // 6. Init MediaPipe Hands
     const hands = initHands();
     if (!hands) { stopCamera(); return; }
 
@@ -980,13 +935,14 @@ async function startCamera(deviceId = '') {
       return;
     }
 
+    // 7. Start pipeline MediaPipe
     mediaPipeCam = new Camera(videoEl, {
       onFrame: async () => {
         try { await hands.send({ image: videoEl }); }
-        catch (_) {}
+        catch (_) { /* ignore per-frame error */ }
       },
-      width: IS_MOBILE ? 640 : 1280,
-      height: IS_MOBILE ? 480 : 720
+      width: 480,
+      height: 360
     });
     await mediaPipeCam.start();
 
@@ -994,8 +950,10 @@ async function startCamera(deviceId = '') {
     hideOverlay();
     btnStart.disabled = true;
     btnStop.disabled  = false;
-    updateStatus('Kamera aktif — tunjukkan tangan', 'idle');
+    camSelect.disabled = false;
+    updateStatus('Kamera aktif — tunjukkan tangan Anda', 'idle');
 
+    // 8. Watch device unplug
     track.addEventListener('ended', () => {
       if (trackingActive) {
         showError('Kamera terputus', 'Perangkat kamera terlepas atau dihentikan.');
@@ -1006,12 +964,13 @@ async function startCamera(deviceId = '') {
   } catch (err) {
     console.error('startCamera error:', err);
     const name = err.name || '';
+
     if (name === 'NotAllowedError' || name === 'SecurityError') {
-      showError('Izin kamera ditolak', 'Izinkan akses kamera di browser, lalu klik "Coba Lagi".');
+      showError('Izin kamera ditolak', 'Izinkan akses kamera di pengaturan browser, lalu klik "Coba Lagi".');
     } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      showError('Kamera tidak ditemukan', 'Tidak ada kamera terdeteksi.');
+      showError('Kamera tidak ditemukan', 'Tidak ada kamera terdeteksi di perangkat ini.');
     } else if (name === 'NotReadableError' || name === 'TrackStartError') {
-      showError('Kamera sedang dipakai', 'Kamera dipakai aplikasi lain.');
+      showError('Kamera sedang dipakai', 'Kamera dipakai aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.');
     } else {
       showError('Gagal membuka kamera', err.message || 'Error tidak diketahui.');
     }
@@ -1019,20 +978,24 @@ async function startCamera(deviceId = '') {
   }
 }
 
+/* --- STOP kamera --- */
 function stopCamera(silent = false) {
   trackingActive = false;
   handActive = false;
 
+  // Stop MediaPipe loop
   if (mediaPipeCam) {
     try { mediaPipeCam.stop(); } catch (_) {}
     mediaPipeCam = null;
   }
+
+  // Stop stream
   if (mediaStream) {
     mediaStream.getTracks().forEach(t => t.stop());
     mediaStream = null;
   }
+
   if (videoEl.srcObject) videoEl.srcObject = null;
-  canvasEl.classList.remove('blurred');
 
   btnStart.disabled = false;
   btnStop.disabled  = true;
@@ -1044,14 +1007,7 @@ function stopCamera(silent = false) {
   }
 }
 
-/* --- Gesture detection --- */
-function isPeaceGesture(lm) {
-  const indexUp  = lm[8].y  < lm[6].y;
-  const middleUp = lm[12].y < lm[10].y;
-  const ringDown = lm[16].y > lm[14].y;
-  return indexUp && middleUp && ringDown;
-}
-
+/* --- Deteksi gesture --- */
 function getFingerStates(lm) {
   const wrist = lm[0];
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -1064,10 +1020,10 @@ function getFingerStates(lm) {
   };
 }
 
-function detectParticleGesture(lm) {
+function detectGesture(lm) {
   const { index, middle, ring, pinky } = getFingerStates(lm);
-  if (index && middle && !ring && !pinky) return 3;
   if (index && !middle && !ring && pinky) return 3;
+  if (index && middle && !ring && !pinky) return 3;
   if (index && !middle && !ring && !pinky) return 2;
   if (!index && !middle && !ring && !pinky) return 1;
   if (index && middle && ring && pinky) return 0;
@@ -1077,51 +1033,38 @@ function detectParticleGesture(lm) {
 function onHandResults(results) {
   if (!trackingActive) return;
 
-  if (canvasEl.width !== results.image.width) {
-    canvasEl.width  = results.image.width;
-    canvasEl.height = results.image.height;
-  }
-  canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-  canvasCtx.drawImage(results.image, 0, 0, canvasEl.width, canvasEl.height);
-
-  let peaceDetected = false;
   const hasHand = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
-
-  if (hasHand) {
-    for (const lm of results.multiHandLandmarks) {
-      if (isPeaceGesture(lm)) { peaceDetected = true; break; }
-    }
-  }
-  canvasEl.classList.toggle('blurred', peaceDetected);
-
   if (hasHand) {
     const lm = results.multiHandLandmarks[0];
     handActive = true;
     lastHandTime = performance.now();
 
+    // Kontrol kemiringan kartu
     const nx = ((1 - lm[9].x) - 0.5) * 2;
     const ny = (lm[9].y - 0.5) * 2;
     targetX = Math.max(-32, Math.min(32, -nx * 28));
     targetY = Math.max(-24, Math.min(24, -ny * 20));
 
-    setShape(detectParticleGesture(lm));
+    // Ganti bentuk partikel
+    setShape(detectGesture(lm));
   } else {
     handActive = false;
-    updateStatus('Kamera aktif — tunjukkan tangan', 'idle');
+    updateStatus('Kamera aktif — tunjukkan tangan Anda', 'idle');
   }
 }
 
-/* --- Event listeners --- */
+/* --- Event listeners kontrol --- */
 btnStart.addEventListener('click', () => startCamera(camSelect.value || ''));
 btnStop.addEventListener('click', () => stopCamera());
 
 btnMirror.addEventListener('click', () => {
   isMirrored = !isMirrored;
-  canvasEl.style.transform = isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+  videoEl.classList.toggle('mirror', isMirrored);
 });
 
 camSelect.addEventListener('change', () => {
   if (trackingActive) {
+    // Restart dengan device baru
     stopCamera(true);
     setTimeout(() => startCamera(camSelect.value), 200);
   }
@@ -1132,26 +1075,31 @@ errRetry.addEventListener('click', () => {
   startCamera(camSelect.value || '');
 });
 
-/* --- Support check + auto start --- */
+/* Cek API dukungan di awal */
 (function checkSupport() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showError('Browser tidak didukung', 'Gunakan Chrome/Edge/Firefox terbaru.');
+    showError(
+      'Browser tidak didukung',
+      'Browser Anda tidak mendukung akses kamera. Gunakan Chrome/Edge/Firefox terbaru.'
+    );
     return;
   }
+  // Pre-enumerate (label kosong sebelum izin, tapi deviceId tersedia)
   listCameras();
 })();
 
+/* Auto-start dengan izin sudah pernah diberikan */
 (async function autoStart() {
   try {
     const perm = await navigator.permissions?.query?.({ name: 'camera' });
     if (perm && perm.state === 'granted') {
       startCamera();
     } else {
-      showOverlay('Tekan ▶ Start untuk kamera');
+      showOverlay('Tekan ▶ Start untuk aktifkan kamera');
       updateStatus('Kamera belum aktif', 'off');
     }
   } catch (_) {
-    showOverlay('Tekan ▶ Start untuk kamera');
+    showOverlay('Tekan ▶ Start untuk aktifkan kamera');
     updateStatus('Kamera belum aktif', 'off');
   }
 })();
